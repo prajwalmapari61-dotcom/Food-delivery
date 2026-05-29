@@ -1112,6 +1112,28 @@ button:focus-visible { outline:2px solid ${T.sage}; outline-offset:3px; }
 }
 @media (min-width: ${BP.lg}px) { .page { padding-bottom: 0; } }
 
+/* ─── ANIMATED BACKGROUND & ENHANCEMENTS ─── */
+.animated-bg { position:fixed; inset:0; z-index:-2; pointer-events:none; overflow:hidden; }
+.animated-bg .bg-layer { position:absolute; inset:0; background: radial-gradient(1200px 600px at 10% 20%, rgba(132,181,152,0.10), transparent 20%), radial-gradient(1000px 500px at 90% 80%, rgba(232,116,42,0.08), transparent 15%), linear-gradient(180deg, rgba(245,241,234,0.65), rgba(245,241,234,0.45)); animation: bgShift 18s ease-in-out infinite; transform-origin:center; }
+@keyframes bgShift { 0% { transform:scale(1) translateY(0); filter:hue-rotate(0deg) saturate(1);} 50% { transform:scale(1.03) translateY(-6px); filter:hue-rotate(18deg) saturate(1.05);} 100% { transform:scale(1) translateY(0); filter:hue-rotate(0deg) saturate(1);} }
+.bg-blob { position:absolute; width:48vmax; height:48vmax; border-radius:50%; filter: blur(72px) saturate(1.05); opacity:0.14; mix-blend-mode:multiply; transform:translate3d(0,0,0); }
+@keyframes blobMove { 0% { transform: translate(-8%, -18%) scale(1) } 50% { transform: translate(12%, 10%) scale(1.08) } 100% { transform: translate(-8%, -18%) scale(1) } }
+.b1 { background: linear-gradient(135deg, rgba(232,116,42,0.95), rgba(196,91,26,0.95)); left:-12%; top:-18%; animation: blobMove 20s ease-in-out infinite; }
+.b2 { background: linear-gradient(135deg, rgba(143,186,153,0.92), rgba(61,114,84,0.92)); right:-14%; bottom:-20%; animation: blobMove 26s ease-in-out infinite; opacity:0.12; }
+.floating-leaf { position:absolute; font-size:40px; transform-origin:center; animation: leafDrift 9s ease-in-out infinite; opacity:0.9; filter: drop-shadow(0 8px 18px rgba(22,46,33,0.12)); }
+.l1 { left:6%; top:12%; animation-delay:0s; animation-duration:10s; }
+.l2 { right:8%; bottom:10%; animation-delay:2s; animation-duration:12s; }
+@keyframes leafDrift { 0% { transform: translateY(0) rotate(0deg) } 50% { transform: translateY(-28px) rotate(10deg) } 100% { transform: translateY(0) rotate(0deg) } }
+
+/* subtle glass effect for cards to stand out above the animated background */
+.rest-card, .trending-card, .menu-item-card { background: linear-gradient(180deg, rgba(255,255,255,0.86), rgba(249,247,242,0.92)); backdrop-filter: blur(6px) saturate(1.02); border:1px solid rgba(107,158,122,0.06); }
+.dark-mode .rest-card, .dark-mode .trending-card, .dark-mode .menu-item-card { background: linear-gradient(180deg, rgba(21,36,24,0.72), rgba(21,36,24,0.86)); }
+
+/* improved button micro-interactions */
+.btn-primary, .btn-nature, .btn-outline, .menu-add-btn, .trending-add-btn { transition: transform 0.22s cubic-bezier(0.22,1,0.36,1), box-shadow 0.22s, filter 0.22s; }
+.btn-primary:hover, .btn-nature:hover, .btn-outline:hover, .menu-add-btn:hover, .trending-add-btn:hover { transform: translateY(-3px) scale(1.01); box-shadow: 0 10px 30px rgba(22,46,33,0.12); }
+
+
 /* Stagger delays */
 .d0{animation-delay:0ms}.d1{animation-delay:60ms}.d2{animation-delay:120ms}
 .d3{animation-delay:180ms}.d4{animation-delay:240ms}.d5{animation-delay:300ms}
@@ -3713,6 +3735,19 @@ const LazyImg = memo(function LazyImg({ src, alt, style, className, ...rest }) {
 
 const DEFAULT_CART = [];
 
+/* Animated ambient background — lightweight, CSS-driven */
+function AnimatedBackground() {
+  return (
+    <div aria-hidden="true" className="animated-bg">
+      <div className="bg-layer" />
+      <div className="bg-blob b1" />
+      <div className="bg-blob b2" />
+      <div className="floating-leaf l1">🌿</div>
+      <div className="floating-leaf l2">🍃</div>
+    </div>
+  );
+}
+
 export default function App() {
   const [page, setPage]           = useState('home');
   const [pageParams, setPageParams] = useState({});
@@ -3797,6 +3832,7 @@ export default function App() {
   return (
     <AuthContext.Provider value={{ user, setUser }}>
       <style>{CSS}</style>
+      <AnimatedBackground />
       {page !== 'login' && page !== 'signup' && <Navbar page={page} go={go} cnt={cnt} user={user} />}
       <div key={page} className="page-enter">
         {renderPage()}
